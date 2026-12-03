@@ -1,0 +1,8 @@
+{
+  "item.dreamstalker.bandage": "Medical Bandage",
+  "effect.dreamstalker.bleeding": "Bleeding",
+  "entity.dreamstalker.stalker": "The Stalker",
+  "death.attack.stalker_bleed": "%1$s bled out in the dark",
+  "death.attack.stalker_maul": "%1$s was torn apart by something unnatural",
+  "subtitles.dreamstalker.mock_death": "Wow, you're so easy to kill it's almost embarrassing"
+}
