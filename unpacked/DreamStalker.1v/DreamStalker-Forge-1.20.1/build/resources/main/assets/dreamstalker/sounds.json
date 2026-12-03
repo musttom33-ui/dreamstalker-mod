@@ -1,0 +1,21 @@
+{
+  "mock_death": {
+    "subtitle": "subtitles.dreamstalker.mock_death",
+    "sounds": [
+      "dreamstalker:mock_death"
+    ]
+  },
+  "glitch_kill": {
+    "subtitle": "subtitles.dreamstalker.glitch_kill",
+    "sounds": [
+      "dreamstalker:glitch_kill"
+    ]
+  },
+  "stalker_whisper": {
+    "sounds": [
+      "minecraft:ambient/cave/cave1",
+      "minecraft:ambient/cave/cave14"
+    ]
+  }
+}
+
