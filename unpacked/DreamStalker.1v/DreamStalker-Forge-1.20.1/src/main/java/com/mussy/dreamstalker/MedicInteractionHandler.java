@@ -5,8 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +12,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class MedicInteractionHandler {
+    private static final float HEAL_AMOUNT = 6.0F;
 
     @SubscribeEvent
     public void onInteractEntity(PlayerInteractEvent.EntityInteract event) {
@@ -38,7 +37,7 @@ public class MedicInteractionHandler {
             }
 
             patient.removeEffect(HorrorMod.BLEEDING.get());
-            patient.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 180, 0));
+            PlayerHealingHandler.healWithBandage(patient, HEAL_AMOUNT);
 
             event.getLevel().playSound(null, patient.blockPosition(),
                     SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.9F, 1.1F);

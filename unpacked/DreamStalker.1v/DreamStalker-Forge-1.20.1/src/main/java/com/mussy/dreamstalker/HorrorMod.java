@@ -63,6 +63,7 @@ public class HorrorMod {
 
         MinecraftForge.EVENT_BUS.register(new AntiCheatHandler());
         MinecraftForge.EVENT_BUS.register(new BandageAndBleedingHandler());
+        MinecraftForge.EVENT_BUS.register(new PlayerHealingHandler());
         MinecraftForge.EVENT_BUS.register(new HideUnderBedHandler());
         MinecraftForge.EVENT_BUS.register(new DimensionHandler());
         MinecraftForge.EVENT_BUS.register(new DreamStageHandler());
