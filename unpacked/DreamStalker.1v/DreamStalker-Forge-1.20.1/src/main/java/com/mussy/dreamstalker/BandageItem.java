@@ -45,7 +45,7 @@ public class BandageItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide) {
             livingEntity.removeEffect(HorrorMod.BLEEDING.get());
-            PlayerHealingHandler.healWithBandage(livingEntity, HEAL_AMOUNT);
+            NoNaturalRegenHandler.healWithBandage(livingEntity, HEAL_AMOUNT);
             level.playSound(null, livingEntity.blockPosition(),
                     SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.9F, 1.1F);
         }

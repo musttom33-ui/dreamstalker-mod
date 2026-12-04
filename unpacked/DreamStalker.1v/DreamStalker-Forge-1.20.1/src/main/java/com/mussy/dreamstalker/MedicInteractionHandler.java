@@ -37,7 +37,7 @@ public class MedicInteractionHandler {
             }
 
             patient.removeEffect(HorrorMod.BLEEDING.get());
-            PlayerHealingHandler.healWithBandage(patient, HEAL_AMOUNT);
+            NoNaturalRegenHandler.healWithBandage(patient, HEAL_AMOUNT);
 
             event.getLevel().playSound(null, patient.blockPosition(),
                     SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.9F, 1.1F);
