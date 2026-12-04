@@ -13,6 +13,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.List;
 
 public class StalkingAndLearningHandler {
+    private static final String PLAYER_DISGUISE_USERNAME = "musttom";
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -58,7 +59,6 @@ public class StalkingAndLearningHandler {
         int maxDist = closerLearningRange ? 32 : 50;
 
         float yawRad = (float) Math.toRadians(player.getYRot());
-        // Spawn behind the player's look vector
         double backX = Math.sin(yawRad);
         double backZ = -Math.cos(yawRad);
 
@@ -71,13 +71,14 @@ public class StalkingAndLearningHandler {
         if (stalker != null) {
             stalker.moveTo(spawnX + 0.5, spawnY, spawnZ + 0.5, 0, 0);
             if (closerLearningRange) {
-                // Phase 3: Spawn disguised as a harmless animal (never a rabbit) for an ambush
+                // Phase 3's ambush uses musttom's player appearance; approaching reveals the monster.
                 stalker.setStalkingOnly(false);
                 stalker.setNeckExtension(0.0F);
-                stalker.pickRandomDisguise();
-            } else {
-                // Phase 2: Spawn in true form behind cover with extended neck
                 stalker.setDisguiseId("");
+                stalker.setDisguisedAsPlayer(true);
+            } else {
+                stalker.setDisguiseId("");
+                stalker.setDisguisedAsPlayer(false);
                 stalker.setStalkingOnly(true);
                 stalker.setNeckExtension(1.0F);
             }
@@ -85,4 +86,3 @@ public class StalkingAndLearningHandler {
         }
     }
 }
-

@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -23,6 +25,8 @@ public class StalkerEntity extends Monster {
             SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> DISGUISE_ID =
             SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> PLAYER_DISGUISE =
+            SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final String[] DISGUISES = {
             "minecraft:cow",
@@ -32,6 +36,7 @@ public class StalkerEntity extends Monster {
             "minecraft:fox",
             "minecraft:cat"
     };
+    private static final double PLAYER_REVEAL_DISTANCE = 5.0D;
 
     public StalkerEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -52,6 +57,7 @@ public class StalkerEntity extends Monster {
         this.entityData.define(STALKING_ONLY, false);
         this.entityData.define(NECK_EXTENSION, 0.0F);
         this.entityData.define(DISGUISE_ID, "");
+        this.entityData.define(PLAYER_DISGUISE, false);
     }
 
     @Override
@@ -67,6 +73,24 @@ public class StalkerEntity extends Monster {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide || !this.isDisguisedAsPlayer()) return;
+
+        Player nearbyPlayer = this.level().getNearestPlayer(this, PLAYER_REVEAL_DISTANCE);
+        if (nearbyPlayer != null) {
+            // Permanently reveal when approached, then immediately begin the ambush.
+            this.setDisguisedAsPlayer(false);
+            this.setDisguiseId("");
+            this.setStalkingOnly(false);
+            this.setAggressive(true);
+            this.setTarget(nearbyPlayer);
+            this.level().playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_SCREAM,
+                    SoundSource.HOSTILE, 1.0F, 0.7F);
+        }
+    }
+
+    @Override
     public MobType getMobType() {
         return MobType.UNDEAD;
     }
@@ -77,6 +101,7 @@ public class StalkerEntity extends Monster {
         tag.putBoolean("StalkingOnly", this.isStalkingOnly());
         tag.putFloat("NeckExtension", this.getNeckExtension());
         tag.putString("DisguiseId", this.getDisguiseId());
+        tag.putBoolean("PlayerDisguise", this.isDisguisedAsPlayer());
     }
 
     @Override
@@ -85,6 +110,7 @@ public class StalkerEntity extends Monster {
         this.setStalkingOnly(tag.getBoolean("StalkingOnly"));
         this.setNeckExtension(tag.getFloat("NeckExtension"));
         this.setDisguiseId(tag.getString("DisguiseId"));
+        this.setDisguisedAsPlayer(tag.getBoolean("PlayerDisguise"));
     }
 
     public boolean isStalkingOnly() {
@@ -112,10 +138,19 @@ public class StalkerEntity extends Monster {
     }
 
     public boolean isDisguised() {
-        return !this.getDisguiseId().isEmpty();
+        return this.isDisguisedAsPlayer() || !this.getDisguiseId().isEmpty();
+    }
+
+    public boolean isDisguisedAsPlayer() {
+        return this.entityData.get(PLAYER_DISGUISE);
+    }
+
+    public void setDisguisedAsPlayer(boolean disguised) {
+        this.entityData.set(PLAYER_DISGUISE, disguised);
     }
 
     public void pickRandomDisguise() {
+        this.setDisguisedAsPlayer(false);
         this.setDisguiseId(DISGUISES[this.random.nextInt(DISGUISES.length)]);
     }
 }
