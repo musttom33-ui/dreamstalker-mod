@@ -13,7 +13,12 @@ public class PredatorHuntingGoal extends NearestAttackableTargetGoal<LivingEntit
 
     public PredatorHuntingGoal(StalkerEntity stalker) {
         super(stalker, LivingEntity.class, 10, true, false, target -> {
-            if (target instanceof Player || target instanceof StalkerEntity) return false;
+            if (target instanceof StalkerEntity) return false;
+
+            if (target instanceof Player) {
+                return !stalker.isDisguisedAsPlayer();
+            }
+
             return target instanceof Animal || target instanceof Villager || target instanceof IronGolem;
         });
         this.stalker = stalker;
@@ -21,7 +26,6 @@ public class PredatorHuntingGoal extends NearestAttackableTargetGoal<LivingEntit
 
     @Override
     public boolean canUse() {
-        // Out-of-sight hunting during Phases 2 & 3, or active predation in Phase 4
         if (stalker.isStalkingOnly()) {
             Player nearest = stalker.level().getNearestPlayer(stalker, 36.0D);
             if (nearest != null && nearest.hasLineOfSight(stalker)) {
@@ -35,7 +39,6 @@ public class PredatorHuntingGoal extends NearestAttackableTargetGoal<LivingEntit
     public void tick() {
         super.tick();
         if (this.target != null && !this.target.isAlive() && stalker.level() instanceof ServerLevel serverLevel) {
-            // Spawn persistent blood pool particles where the animal/villager was killed
             serverLevel.sendParticles(BandageAndBleedingHandler.BLOOD_PARTICLE,
                     this.target.getX(), this.target.getY() + 0.15, this.target.getZ(),
                     30, 0.55, 0.1, 0.55, 0.01);

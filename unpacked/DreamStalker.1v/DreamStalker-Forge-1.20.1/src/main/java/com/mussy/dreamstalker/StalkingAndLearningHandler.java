@@ -13,7 +13,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.List;
 
 public class StalkingAndLearningHandler {
-    private static final String PLAYER_DISGUISE_USERNAME = "musttom";
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -24,27 +23,24 @@ public class StalkingAndLearningHandler {
 
         PlayerProgressionData data = PlayerProgressionData.load(player);
 
-        // Phase 3: Record player habits every 15 seconds
         if (data.currentPhase == 3 && player.tickCount % 300 == 0) {
             data.recordFrequentPosition(player.blockPosition());
             data.save(player);
         }
 
-        // Phases 2 and 3: Spawn stalking entity at a distance behind cover/blind spots
         if ((data.currentPhase == 2 || data.currentPhase == 3) && player.tickCount % 200 == 0) {
             ServerLevel level = player.serverLevel();
-            List<StalkerEntity> existing = level.getEntitiesOfClass(StalkerEntity.class, new AABB(player.blockPosition()).inflate(70));
+            List<StalkerEntity> existing = level.getEntitiesOfClass(StalkerEntity.class,
+                    new AABB(player.blockPosition()).inflate(70));
             if (existing.isEmpty() && player.getRandom().nextFloat() < 0.45F) {
                 spawnStalkerInBlindSpot(player, level, data.currentPhase == 3);
             }
 
-            // Phase 3 sound mimicry (fake footsteps or block breaks)
             if (data.currentPhase == 3 && player.getRandom().nextFloat() < 0.30F) {
                 BlockPos baitPos = player.blockPosition().offset(
                         player.getRandom().nextInt(16) - 8,
                         0,
-                        player.getRandom().nextInt(16) - 8
-                );
+                        player.getRandom().nextInt(16) - 8);
                 if (player.getRandom().nextBoolean()) {
                     level.playSound(null, baitPos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.9F, 0.85F);
                 } else {
@@ -71,11 +67,8 @@ public class StalkingAndLearningHandler {
         if (stalker != null) {
             stalker.moveTo(spawnX + 0.5, spawnY, spawnZ + 0.5, 0, 0);
             if (closerLearningRange) {
-                // Phase 3's ambush uses musttom's player appearance; approaching reveals the monster.
-                stalker.setStalkingOnly(false);
+                stalker.disguiseAsMusttom();
                 stalker.setNeckExtension(0.0F);
-                stalker.setDisguiseId("");
-                stalker.setDisguisedAsPlayer(true);
             } else {
                 stalker.setDisguiseId("");
                 stalker.setDisguisedAsPlayer(false);

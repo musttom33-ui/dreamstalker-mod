@@ -28,15 +28,12 @@ public class StalkerEntity extends Monster {
     private static final EntityDataAccessor<Boolean> PLAYER_DISGUISE =
             SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final String[] DISGUISES = {
-            "minecraft:cow",
-            "minecraft:sheep",
-            "minecraft:pig",
-            "minecraft:chicken",
-            "minecraft:fox",
-            "minecraft:cat"
-    };
     private static final double PLAYER_REVEAL_DISTANCE = 5.0D;
+
+    private static final String[] DISGUISES = {
+            "minecraft:cow", "minecraft:sheep", "minecraft:pig",
+            "minecraft:chicken", "minecraft:fox", "minecraft:cat"
+    };
 
     public StalkerEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -77,17 +74,20 @@ public class StalkerEntity extends Monster {
         super.tick();
         if (this.level().isClientSide || !this.isDisguisedAsPlayer()) return;
 
-        Player nearbyPlayer = this.level().getNearestPlayer(this, PLAYER_REVEAL_DISTANCE);
-        if (nearbyPlayer != null) {
-            // Permanently reveal when approached, then immediately begin the ambush.
-            this.setDisguisedAsPlayer(false);
-            this.setDisguiseId("");
-            this.setStalkingOnly(false);
-            this.setAggressive(true);
-            this.setTarget(nearbyPlayer);
-            this.level().playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_SCREAM,
-                    SoundSource.HOSTILE, 1.0F, 0.7F);
+        Player nearest = this.level().getNearestPlayer(this, PLAYER_REVEAL_DISTANCE);
+        if (nearest != null) {
+            this.revealAndAttack(nearest);
         }
+    }
+
+    public void revealAndAttack(Player target) {
+        this.setDisguisedAsPlayer(false);
+        this.setDisguiseId("");
+        this.setStalkingOnly(false);
+        this.setAggressive(true);
+        this.setTarget(target);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_SCREAM,
+                SoundSource.HOSTILE, 1.0F, 0.7F);
     }
 
     @Override
@@ -152,5 +152,11 @@ public class StalkerEntity extends Monster {
     public void pickRandomDisguise() {
         this.setDisguisedAsPlayer(false);
         this.setDisguiseId(DISGUISES[this.random.nextInt(DISGUISES.length)]);
+    }
+
+    public void disguiseAsMusttom() {
+        this.setDisguisedAsPlayer(true);
+        this.setDisguiseId("");
+        this.setStalkingOnly(false);
     }
 }
